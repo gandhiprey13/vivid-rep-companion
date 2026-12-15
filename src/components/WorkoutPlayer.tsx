@@ -1,0 +1,273 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { Check, ChevronLeft, Flame, Pause, Play, SkipBack, SkipForward, X } from "lucide-react";
+
+import type { Workout } from "@/lib/exercises";
+import { addSession, usePulse, type Session } from "@/lib/store";
+import { buildSteps, computeStreak, dateKey, estimateKcal } from "@/lib/training";
+import { cn } from "@/lib/utils";
+
+const RING_RADIUS = 54;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+
+export function WorkoutPlayer({ workout }: { workout: Workout }) {
+  const steps = useMemo(() => buildSteps(workout), [workout]);
+  const [index, setIndex] = useState(0);
+  const [remaining, setRemaining] = useState(steps[0]?.seconds ?? 0);
+  const [running, setRunning] = useState(true);
+  const [finished, setFinished] = useState<Session | null>(null);
+  const startedAt = useRef<number | null>(null);
+
+  const step = steps[index];
+  const timed = step?.seconds !== undefined;
+
+  useEffect(() => {
+    startedAt.current = Date.now();
+  }, []);
+
+  const goTo = useCallback(
+    (next: number) => {
+      const target = steps[next];
+      if (!target) return;
+      setIndex(next);
+      setRemaining(target.seconds ?? 0);
+    },
+    [steps],
+  );
+
+  const finish = useCallback(() => {
+    const now = Date.now();
+    const seconds = Math.max(1, Math.round((now - (startedAt.current ?? now)) / 1000));
+    const session: Session = {
+      id: String(now),
+      workoutId: workout.id,
+      name: workout.name,
+      dateKey: dateKey(new Date(now)),
+      finishedAt: now,
+      seconds,
+      moves: steps.filter((s) => s.kind === "work").length,
+      kcal: estimateKcal(seconds),
+    };
+    addSession(session);
+    setFinished(session);
+  }, [steps, workout]);
+
+  const advance = useCallback(() => {
+    if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate(120);
+    if (index >= steps.length - 1) finish();
+    else goTo(index + 1);
+  }, [finish, goTo, index, steps.length]);
+
+  // Count down one second at a time while a timed step is running.
+  useEffect(() => {
+    if (!running || !timed || finished) return;
+    const timer = window.setInterval(() => setRemaining((value) => value - 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [running, timed, finished, index]);
+
+  useEffect(() => {
+    if (timed && !finished && remaining <= 0) advance();
+  }, [advance, finished, remaining, timed]);
+
+  if (finished) return <Finished session={finished} />;
+  if (!step) return null;
+
+  const total = step.seconds ?? 0;
+  const fraction = timed && total > 0 ? Math.max(0, remaining) / total : 1;
+  const exercise = step.kind === "work" ? step.exercise : step.next;
+  const workIndex = steps.slice(0, index + 1).filter((s) => s.kind === "work").length;
+  const workTotal = steps.filter((s) => s.kind === "work").length;
+
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+      <div className="flex items-center gap-3">
+        <Link
+          to="/workouts/$workoutId"
+          params={{ workoutId: workout.id }}
+          aria-label="Quit workout"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface"
+        >
+          <X className="size-5" aria-hidden />
+        </Link>
+        <div
+          className="flex h-1.5 min-w-0 flex-1 gap-1"
+          role="progressbar"
+          aria-label="Workout progress"
+          aria-valuemin={0}
+          aria-valuemax={steps.length}
+          aria-valuenow={index}
+        >
+          {steps.map((s, i) => (
+            <span
+              key={i}
+              className={cn(
+                "h-full rounded-full",
+                s.kind === "work" ? "flex-[3]" : "flex-1",
+                i < index ? "bg-primary" : i === index ? "bg-primary/60" : "bg-muted",
+              )}
+            />
+          ))}
+        </div>
+        <p className="shrink-0 text-xs font-bold text-muted-foreground">
+          {workIndex}/{workTotal}
+        </p>
+      </div>
+
+      <div className="relative isolate mt-4 aspect-square max-h-[42dvh] w-full overflow-hidden rounded-[2rem] border border-border bg-card">
+        <img
+          src={exercise.image}
+          alt={exercise.name}
+          width={720}
+          height={720}
+          className={cn(
+            "absolute inset-0 -z-10 size-full object-cover transition-opacity",
+            step.kind === "rest" && "opacity-40",
+          )}
+        />
+        <div className="absolute inset-0 -z-10 bg-scrim" />
+        <div className="flex h-full flex-col justify-end p-5">
+          <p className="text-xs font-bold tracking-[0.2em] text-primary uppercase">
+            {step.kind === "rest" ? "Rest · up next" : step.label || "Go"}
+          </p>
+          <h1 className="display mt-1 text-5xl">{exercise.name}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{exercise.cue}</p>
+        </div>
+      </div>
+
+      <div className="flex flex-1 flex-col items-center justify-center py-4">
+        <div className="relative size-52">
+          <svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden>
+            <circle
+              cx="60"
+              cy="60"
+              r={RING_RADIUS}
+              fill="none"
+              strokeWidth="7"
+              className="stroke-muted"
+            />
+            <circle
+              cx="60"
+              cy="60"
+              r={RING_RADIUS}
+              fill="none"
+              strokeWidth="7"
+              strokeLinecap="round"
+              strokeDasharray={RING_LENGTH}
+              strokeDashoffset={RING_LENGTH * (1 - fraction)}
+              className={cn(
+                "transition-[stroke-dashoffset] duration-1000 ease-linear",
+                step.kind === "rest" ? "stroke-ember" : "stroke-primary",
+              )}
+            />
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <p className="display text-7xl tabular-nums" aria-live="off" data-testid="counter">
+              {timed ? Math.max(0, remaining) : step.kind === "work" ? step.reps : 0}
+            </p>
+            <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase">
+              {timed ? "seconds" : "reps"}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
+        <button
+          type="button"
+          onClick={() => goTo(Math.max(0, index - 1))}
+          disabled={index === 0}
+          aria-label="Previous"
+          className="flex size-14 items-center justify-center rounded-full border border-border bg-surface disabled:opacity-40"
+        >
+          <SkipBack className="size-5" aria-hidden />
+        </button>
+        {timed ? (
+          <button
+            type="button"
+            onClick={() => setRunning((value) => !value)}
+            className="flex items-center justify-center gap-2 rounded-full bg-gradient-primary py-4 text-base font-extrabold text-primary-foreground shadow-glow"
+          >
+            {running ? (
+              <Pause className="size-5 fill-current" aria-hidden />
+            ) : (
+              <Play className="size-5 fill-current" aria-hidden />
+            )}
+            {running ? "Pause" : "Resume"}
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={advance}
+            className="flex items-center justify-center gap-2 rounded-full bg-gradient-primary py-4 text-base font-extrabold text-primary-foreground shadow-glow"
+          >
+            <Check className="size-5" aria-hidden />
+            Done
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={advance}
+          aria-label="Skip"
+          className="flex size-14 items-center justify-center rounded-full border border-border bg-surface"
+        >
+          <SkipForward className="size-5" aria-hidden />
+        </button>
+      </div>
+    </main>
+  );
+}
+
+function Finished({ session }: { session: Session }) {
+  const { sessions } = usePulse();
+  const streak = computeStreak(
+    sessions.map((s) => s.dateKey),
+    session.dateKey,
+  );
+  const minutes = Math.max(1, Math.round(session.seconds / 60));
+
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-2xl flex-col justify-center px-4 py-10">
+      <div className="mx-auto flex size-20 items-center justify-center rounded-full bg-gradient-primary shadow-glow">
+        <Check className="size-10 text-primary-foreground" aria-hidden />
+      </div>
+      <h1 className="display mt-6 text-center text-6xl">Workout complete</h1>
+      <p className="mt-3 text-center text-sm text-muted-foreground">
+        {session.name} is saved. Your progress is already up to date.
+      </p>
+
+      <dl className="mt-8 grid grid-cols-3 gap-3">
+        {[
+          { label: "Minutes", value: minutes },
+          { label: "Moves", value: session.moves },
+          { label: "Kcal est.", value: session.kcal },
+        ].map((stat) => (
+          <div key={stat.label} className="rounded-3xl border border-border bg-surface p-4">
+            <dd className="display text-4xl text-primary">{stat.value}</dd>
+            <dt className="mt-1 text-xs font-semibold text-muted-foreground">{stat.label}</dt>
+          </div>
+        ))}
+      </dl>
+
+      <p className="mt-4 flex items-center justify-center gap-2 rounded-3xl border border-border bg-surface p-4 font-bold">
+        <Flame className="size-5 text-ember" aria-hidden />
+        {streak} day streak
+      </p>
+
+      <div className="mt-8 grid gap-3">
+        <Link
+          to="/progress"
+          className="flex items-center justify-center rounded-full bg-gradient-primary px-6 py-4 text-base font-extrabold text-primary-foreground"
+        >
+          See my progress
+        </Link>
+        <Link
+          to="/"
+          className="flex items-center justify-center gap-1 rounded-full border border-border px-6 py-4 text-sm font-bold"
+        >
+          <ChevronLeft className="size-4" aria-hidden />
+          Back to today
+        </Link>
+      </div>
+    </main>
+  );
+}
