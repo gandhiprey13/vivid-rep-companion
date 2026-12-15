@@ -35,7 +35,7 @@ export const Route = createFileRoute("/play/$workoutId")({
   errorComponent: ({ error }: ErrorComponentProps) => (
     <main className="mx-auto max-w-2xl px-4 pt-16 text-center">
       <h1 className="display text-5xl">This workout didn't load</h1>
-      <p className="mt-2 text-sm text-muted-foreground">{error.message}</p>
+      <p className="mt-2 text-sm text-muted-foreground">{error instanceof Error ? error.message : "Please try again."}</p>
       <Link to="/" className="mt-6 inline-block font-bold text-primary">
         Back to today
       </Link>
