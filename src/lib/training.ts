@@ -138,9 +138,16 @@ function seededRandom(seed: number): () => number {
 
 export const DAILY_IDS: Record<Place, string> = { home: "daily-home", gym: "daily-gym" };
 
-/** The same day and place always give the same workout; a new day gives a new one. */
-export function dailyWorkout(today: string, place: Place): Workout {
-  const random = seededRandom(hash(`${today}:${place}`));
+/** Seconds a gym cardio machine is used for; other gym moves are counted in reps. */
+const GYM_CARDIO_SECONDS = 120;
+
+/** The same seed and place always give the same workout. */
+function mixWorkout(
+  seed: string,
+  place: Place,
+  base: { id: string; name?: string; tagline: string },
+): Workout {
+  const random = seededRandom(hash(seed));
   const pool = EXERCISES.filter((exercise) => exercise.place === place);
   for (let index = pool.length - 1; index > 0; index--) {
     const swap = Math.floor(random() * (index + 1));
@@ -155,10 +162,10 @@ export function dailyWorkout(today: string, place: Place): Workout {
   const name = DAILY_NAMES[Math.floor(random() * DAILY_NAMES.length)] ?? "Momentum";
   const first = picked[0];
   return {
-    id: DAILY_IDS[place],
-    name: `Daily ${name}`,
+    id: base.id,
+    name: base.name ?? `Daily ${name}`,
     place,
-    tagline: "Fresh mix for today. A new one arrives tomorrow.",
+    tagline: base.tagline,
     image: first ? first.image : "",
     level: "Intermediate",
     rounds: place === "home" ? 2 : 1,
@@ -166,19 +173,57 @@ export function dailyWorkout(today: string, place: Place): Workout {
     items: picked.map((exercise) =>
       place === "home"
         ? { exerciseId: exercise.id, seconds: 40 }
-        : { exerciseId: exercise.id, reps: 10, sets: 3 },
+        : exercise.area === "Cardio"
+          ? { exerciseId: exercise.id, seconds: GYM_CARDIO_SECONDS }
+          : { exerciseId: exercise.id, reps: 10, sets: 3 },
     ),
   };
 }
 
+/** The same day and place always give the same workout; a new day gives a new one. */
+export function dailyWorkout(today: string, place: Place): Workout {
+  return mixWorkout(`${today}:${place}`, place, {
+    id: DAILY_IDS[place],
+    tagline: "Fresh mix for today. A new one arrives tomorrow.",
+  });
+}
+
+// ---- Endless mixes -----------------------------------------------------
+
+const MIX_ID = /^mix-(home|gym)-(\d{1,9})$/;
+
+export function mixId(place: Place, number: number): string {
+  return `mix-${place}-${number}`;
+}
+
+/** Every mix number is its own workout, so there is always another one to try. */
+export function mixFromId(id: string): Workout | null {
+  const match = MIX_ID.exec(id);
+  if (!match) return null;
+  const place: Place = match[1] === "gym" ? "gym" : "home";
+  const number = match[2] ?? "0";
+  return mixWorkout(`mix:${number}:${place}`, place, {
+    id,
+    name: `Mix #${number}`,
+    tagline: "A shuffled workout. Tap shuffle for another.",
+  });
+}
+
 export function isWorkoutId(id: string): boolean {
-  return id === DAILY_IDS.home || id === DAILY_IDS.gym || WORKOUTS.some((w) => w.id === id);
+  return (
+    id === DAILY_IDS.home ||
+    id === DAILY_IDS.gym ||
+    MIX_ID.test(id) ||
+    WORKOUTS.some((w) => w.id === id)
+  );
 }
 
 /** Daily workouts need today's date, which only the visitor's device knows. */
 export function findWorkout(id: string, today: string | null): Workout | null {
   const preset = WORKOUTS.find((workout) => workout.id === id);
   if (preset) return preset;
+  const mix = mixFromId(id);
+  if (mix) return mix;
   if (!today) return null;
   if (id === DAILY_IDS.home) return dailyWorkout(today, "home");
   if (id === DAILY_IDS.gym) return dailyWorkout(today, "gym");

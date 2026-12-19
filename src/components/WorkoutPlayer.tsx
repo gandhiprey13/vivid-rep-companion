@@ -1,6 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Check, ChevronLeft, Flame, Pause, Play, SkipBack, SkipForward, X } from "lucide-react";
+import {
+  Check,
+  ChevronLeft,
+  Flame,
+  Music,
+  Pause,
+  Play,
+  SkipBack,
+  SkipForward,
+  X,
+} from "lucide-react";
+
+import heavySet from "@/assets/music/heavy-set.mp3.asset.json";
+import powerDrive from "@/assets/music/power-drive.mp3.asset.json";
 
 import type { Workout } from "@/lib/exercises";
 import { addSession, usePulse, type Session } from "@/lib/store";
@@ -17,6 +30,23 @@ export function WorkoutPlayer({ workout }: { workout: Workout }) {
   const [running, setRunning] = useState(true);
   const [finished, setFinished] = useState<Session | null>(null);
   const startedAt = useRef<number | null>(null);
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const [music, setMusic] = useState(false);
+
+  // Music only ever starts from a tap, and stops when the workout screen closes.
+  const toggleMusic = () => {
+    const player = audio.current;
+    if (!player) return;
+    if (music) {
+      player.pause();
+      setMusic(false);
+    } else {
+      void player.play().then(
+        () => setMusic(true),
+        () => setMusic(false),
+      );
+    }
+  };
 
   const step = steps[index];
   const timed = step?.seconds !== undefined;
@@ -111,19 +141,54 @@ export function WorkoutPlayer({ workout }: { workout: Workout }) {
         <p className="shrink-0 text-xs font-bold text-muted-foreground">
           {workIndex}/{workTotal}
         </p>
+        <button
+          type="button"
+          onClick={toggleMusic}
+          aria-pressed={music}
+          aria-label="Music"
+          className={cn(
+            "flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface",
+            music && "border-transparent bg-gradient-primary text-primary-foreground",
+          )}
+        >
+          <Music className="size-5" aria-hidden />
+        </button>
+        <audio
+          ref={audio}
+          src={workout.place === "gym" ? heavySet.url : powerDrive.url}
+          loop
+          preload="none"
+        />
       </div>
 
       <div className="relative isolate mt-4 aspect-square max-h-[42dvh] w-full overflow-hidden rounded-[2rem] border border-border bg-card">
-        <img
-          src={exercise.image}
-          alt={exercise.name}
-          width={720}
-          height={720}
-          className={cn(
-            "absolute inset-0 -z-10 size-full object-cover transition-opacity",
-            step.kind === "rest" && "opacity-40",
-          )}
-        />
+        {exercise.video ? (
+          <video
+            key={exercise.video}
+            src={exercise.video}
+            poster={exercise.image}
+            aria-label={`${exercise.name} guidance video`}
+            autoPlay
+            muted
+            loop
+            playsInline
+            className={cn(
+              "absolute inset-0 -z-10 size-full object-cover transition-opacity",
+              step.kind === "rest" && "opacity-40",
+            )}
+          />
+        ) : (
+          <img
+            src={exercise.image}
+            alt={exercise.name}
+            width={720}
+            height={720}
+            className={cn(
+              "absolute inset-0 -z-10 size-full object-cover transition-opacity",
+              step.kind === "rest" && "opacity-40",
+            )}
+          />
+        )}
         <div className="absolute inset-0 -z-10 bg-scrim" />
         <div className="flex h-full flex-col justify-end p-5">
           <p className="text-xs font-bold tracking-[0.2em] text-primary uppercase">

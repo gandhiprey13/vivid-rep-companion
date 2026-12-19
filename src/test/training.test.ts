@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { WORKOUTS } from "@/lib/exercises";
-import { buildSteps, computeStreak, dailyWorkout } from "@/lib/training";
+import { EXERCISES, WORKOUTS } from "@/lib/exercises";
+import {
+  buildSteps,
+  computeStreak,
+  dailyWorkout,
+  findWorkout,
+  isWorkoutId,
+  mixId,
+} from "@/lib/training";
 
 describe("streak", () => {
   it("counts days in a row ending today", () => {
@@ -36,14 +43,7 @@ describe("daily workout", () => {
   });
 
   it("uses only gym exercises at the gym", () => {
-    const gymIds = new Set([
-      "bench-press",
-      "deadlift",
-      "shoulder-press",
-      "lat-pulldown",
-      "bicep-curl",
-      "barbell-squat",
-    ]);
+    const gymIds = new Set(EXERCISES.filter((e) => e.place === "gym").map((e) => e.id));
     expect(dailyWorkout("2026-12-15", "gym").items.every((i) => gymIds.has(i.exerciseId))).toBe(
       true,
     );
@@ -59,5 +59,29 @@ describe("workout steps", () => {
     expect(steps.filter((s) => s.kind === "work")).toHaveLength(8);
     expect(steps.filter((s) => s.kind === "rest")).toHaveLength(7);
     expect(steps.at(-1)?.kind).toBe("work");
+  });
+});
+
+describe("endless mixes", () => {
+  it("gives a workout for any mix number, for home and gym", () => {
+    for (const place of ["home", "gym"] as const) {
+      const allowed = new Set(EXERCISES.filter((e) => e.place === place).map((e) => e.id));
+      for (const number of [1, 42, 999999]) {
+        const id = mixId(place, number);
+        expect(isWorkoutId(id)).toBe(true);
+        const workout = findWorkout(id, null);
+        expect(workout?.items.length).toBeGreaterThan(0);
+        expect(workout?.items.every((i) => allowed.has(i.exerciseId))).toBe(true);
+      }
+    }
+  });
+
+  it("keeps a mix the same when reopened and varies between numbers", () => {
+    const ids = (number: number) =>
+      findWorkout(mixId("home", number), null)
+        ?.items.map((i) => i.exerciseId)
+        .join();
+    expect(ids(7)).toEqual(ids(7));
+    expect(new Set([1, 2, 3, 4, 5, 6].map(ids)).size).toBeGreaterThan(1);
   });
 });

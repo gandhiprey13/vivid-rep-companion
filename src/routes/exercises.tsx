@@ -27,12 +27,12 @@ export const Route = createFileRoute("/exercises")({
       { title: "Exercise library — Pulse" },
       {
         name: "description",
-        content: "Home and gym exercises with photos and step-by-step form tips.",
+        content: "Home and gym exercises with photos, guidance videos and step-by-step form tips.",
       },
       { property: "og:title", content: "Exercise library — Pulse" },
       {
         property: "og:description",
-        content: "Home and gym exercises with photos and step-by-step form tips.",
+        content: "Home and gym exercises with photos, guidance videos and step-by-step form tips.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -124,6 +124,21 @@ function ExercisesPage() {
                   </div>
                 </summary>
                 <div className="p-4">
+                  {exercise.video ? (
+                    <video
+                      src={exercise.video}
+                      poster={exercise.image}
+                      aria-label={`${exercise.name} guidance video`}
+                      controls
+                      muted
+                      loop
+                      playsInline
+                      preload="none"
+                      width={360}
+                      height={360}
+                      className="mb-4 aspect-square w-full rounded-2xl bg-card object-cover"
+                    />
+                  ) : null}
                   <p className="text-sm font-bold text-primary">{exercise.cue}</p>
                   <ol className="mt-3 space-y-2 text-sm text-muted-foreground">
                     {exercise.steps.map((text, stepIndex) => (

@@ -5,7 +5,11 @@ const PROJECT_ID = "577c78fd-78d1-47cb-aae2-7e96b321d3ff";
 const LOVABLE_SUFFIXES = [".lovable.app", ".gpt-eng.com", ".gptengineer.run"];
 const PREVIEW_LABEL = /^(?:id-preview|preview)(?:-[a-z0-9]+)?--.+$/;
 /** Pages kept ready so the app opens without internet. */
-const OFFLINE_PAGES = ["/", "/exercises", "/progress"];
+const OFFLINE_PAGES = ["/", "/exercises", "/progress", "/privacy"];
+/** How often an open app looks for a new version. */
+const CHECK_EVERY_MS = 15 * 60 * 1000;
+/** Set just before an automatic reload so the app can say it updated. */
+export const UPDATED_FLAG = "pulse.updated";
 
 function isPreviewHost(hostname: string): boolean {
   const label = hostname.split(".")[0] ?? "";
@@ -73,17 +77,33 @@ export async function registerPwa() {
 
   // A new version took over: show it right away, but never interrupt a workout.
   let reloaded = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (!hadController || reloaded) return;
-    if (window.location.pathname.startsWith("/play")) return;
+  const showNewVersion = () => {
+    if (reloaded) return;
+    if (window.location.pathname.startsWith("/play")) {
+      // Mid-workout: try again shortly, once the workout screen is closed.
+      window.setTimeout(showNewVersion, 5000);
+      return;
+    }
     reloaded = true;
+    try {
+      window.sessionStorage.setItem(UPDATED_FLAG, "1");
+    } catch {
+      // The notice is optional.
+    }
     window.location.reload();
+  };
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (hadController) showNewVersion();
   });
 
-  // Look for a new version whenever the app comes back to the front.
+  // Look for a new version when the app comes back to the front, when the
+  // internet returns, and every few minutes while it stays open.
+  const check = () => {
+    if (navigator.onLine) void registration.update().catch(() => undefined);
+  };
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && navigator.onLine) {
-      void registration.update().catch(() => undefined);
-    }
+    if (document.visibilityState === "visible") check();
   });
+  window.addEventListener("online", check);
+  window.setInterval(check, CHECK_EVERY_MS);
 }

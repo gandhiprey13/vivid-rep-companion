@@ -13,6 +13,26 @@ import plank from "@/assets/exercises/plank.jpg";
 import pushUp from "@/assets/exercises/push-up.jpg";
 import shoulderPress from "@/assets/exercises/shoulder-press.jpg";
 import squat from "@/assets/exercises/squat.jpg";
+import tricepDip from "@/assets/exercises/tricep-dip.jpg";
+import pikePushUp from "@/assets/exercises/pike-push-up.jpg";
+import superman from "@/assets/exercises/superman.jpg";
+import sidePlank from "@/assets/exercises/side-plank.jpg";
+import legRaise from "@/assets/exercises/leg-raise.jpg";
+import wallSit from "@/assets/exercises/wall-sit.jpg";
+import calfRaise from "@/assets/exercises/calf-raise.jpg";
+import jumpSquat from "@/assets/exercises/jump-squat.jpg";
+import skaterJump from "@/assets/exercises/skater-jump.jpg";
+import highKnees from "@/assets/exercises/high-knees.jpg";
+import pullUp from "@/assets/exercises/pull-up.jpg";
+import dumbbellRow from "@/assets/exercises/dumbbell-row.jpg";
+import chestFly from "@/assets/exercises/chest-fly.jpg";
+import tricepPushdown from "@/assets/exercises/tricep-pushdown.jpg";
+import cableCrunch from "@/assets/exercises/cable-crunch.jpg";
+import hangingLegRaise from "@/assets/exercises/hanging-leg-raise.jpg";
+import legPress from "@/assets/exercises/leg-press.jpg";
+import kettlebellSwing from "@/assets/exercises/kettlebell-swing.jpg";
+import rowingMachine from "@/assets/exercises/rowing-machine.jpg";
+import treadmillRun from "@/assets/exercises/treadmill-run.jpg";
 import coverCardio from "@/assets/workouts/cardio.jpg";
 import coverCore from "@/assets/workouts/core.jpg";
 import coverFullBody from "@/assets/workouts/full-body.jpg";
@@ -30,6 +50,8 @@ export interface Exercise {
   place: Place;
   area: Area;
   image: string;
+  /** Short looping guidance clip, when one exists. */
+  video?: string;
   cue: string;
   steps: string[];
 }
@@ -56,7 +78,7 @@ export interface Workout {
   items: WorkoutItem[];
 }
 
-export const EXERCISES: Exercise[] = [
+const BASE_EXERCISES: Omit<Exercise, "video">[] = [
   {
     id: "push-up",
     name: "Push-up",
@@ -252,7 +274,278 @@ export const EXERCISES: Exercise[] = [
       "Drive up, keeping your chest tall.",
     ],
   },
+  {
+    id: "tricep-dip",
+    name: "Tricep dip",
+    place: "home",
+    area: "Upper body",
+    image: tricepDip,
+    cue: "Elbows point straight back.",
+    steps: [
+      "Sit on the edge of a sturdy chair, hands beside your hips.",
+      "Slide forward and bend your elbows to lower your body.",
+      "Press back up until your arms are straight.",
+    ],
+  },
+  {
+    id: "pike-push-up",
+    name: "Pike push-up",
+    place: "home",
+    area: "Upper body",
+    image: pikePushUp,
+    cue: "Hips high, head between your arms.",
+    steps: [
+      "Start in a push-up, then walk your feet in so your hips lift.",
+      "Bend your elbows and lower your head toward the floor.",
+      "Press back up to the upside-down V.",
+    ],
+  },
+  {
+    id: "superman",
+    name: "Superman",
+    place: "home",
+    area: "Core",
+    image: superman,
+    cue: "Lift with your back, not your neck.",
+    steps: [
+      "Lie face down with arms stretched forward.",
+      "Lift arms, chest and legs off the floor together.",
+      "Hold for a moment, then lower slowly.",
+    ],
+  },
+  {
+    id: "side-plank",
+    name: "Side plank",
+    place: "home",
+    area: "Core",
+    image: sidePlank,
+    cue: "Hips up, body in one line.",
+    steps: [
+      "Lie on your side, elbow under your shoulder.",
+      "Lift your hips until your body is straight.",
+      "Hold, then switch sides halfway.",
+    ],
+  },
+  {
+    id: "leg-raise",
+    name: "Leg raise",
+    place: "home",
+    area: "Core",
+    image: legRaise,
+    cue: "Lower back stays on the floor.",
+    steps: [
+      "Lie on your back with legs straight.",
+      "Raise both legs until they point at the ceiling.",
+      "Lower them slowly without touching the floor.",
+    ],
+  },
+  {
+    id: "wall-sit",
+    name: "Wall sit",
+    place: "home",
+    area: "Legs",
+    image: wallSit,
+    cue: "Knees at 90 degrees, back flat.",
+    steps: [
+      "Lean your back against a wall.",
+      "Slide down until your thighs are level with the floor.",
+      "Hold and breathe steadily.",
+    ],
+  },
+  {
+    id: "calf-raise",
+    name: "Calf raise",
+    place: "home",
+    area: "Legs",
+    image: calfRaise,
+    cue: "Pause at the top.",
+    steps: [
+      "Stand tall with feet hip-width apart.",
+      "Rise onto the balls of your feet.",
+      "Lower your heels slowly.",
+    ],
+  },
+  {
+    id: "jump-squat",
+    name: "Jump squat",
+    place: "home",
+    area: "Legs",
+    image: jumpSquat,
+    cue: "Land soft, straight into the next rep.",
+    steps: [
+      "Squat down with your chest up.",
+      "Jump straight up as high as you can.",
+      "Land softly and sink back into the squat.",
+    ],
+  },
+  {
+    id: "skater-jump",
+    name: "Skater jump",
+    place: "home",
+    area: "Cardio",
+    image: skaterJump,
+    cue: "Leap wide, stay low.",
+    steps: [
+      "Stand on one leg with knees slightly bent.",
+      "Leap sideways and land on the other leg.",
+      "Swing your arms and keep bouncing side to side.",
+    ],
+  },
+  {
+    id: "high-knees",
+    name: "High knees",
+    place: "home",
+    area: "Cardio",
+    image: highKnees,
+    cue: "Knees to hip height, quick feet.",
+    steps: [
+      "Stand tall and start running on the spot.",
+      "Drive each knee up to hip height.",
+      "Pump your arms and keep the pace fast.",
+    ],
+  },
+  {
+    id: "pull-up",
+    name: "Pull-up",
+    place: "gym",
+    area: "Upper body",
+    image: pullUp,
+    cue: "Chest to the bar, no swinging.",
+    steps: [
+      "Hang from the bar with hands wider than your shoulders.",
+      "Pull up until your chin clears the bar.",
+      "Lower with control until arms are straight.",
+    ],
+  },
+  {
+    id: "dumbbell-row",
+    name: "Dumbbell row",
+    place: "gym",
+    area: "Upper body",
+    image: dumbbellRow,
+    cue: "Pull your elbow to your hip.",
+    steps: [
+      "Rest one knee and hand on a bench, back flat.",
+      "Pull the dumbbell up beside your ribs.",
+      "Lower slowly and repeat, then switch sides.",
+    ],
+  },
+  {
+    id: "chest-fly",
+    name: "Chest fly",
+    place: "gym",
+    area: "Upper body",
+    image: chestFly,
+    cue: "Soft elbows, hug a big tree.",
+    steps: [
+      "Lie on a bench holding dumbbells above your chest.",
+      "Open your arms wide until you feel a stretch.",
+      "Bring the weights back together over your chest.",
+    ],
+  },
+  {
+    id: "tricep-pushdown",
+    name: "Tricep pushdown",
+    place: "gym",
+    area: "Upper body",
+    image: tricepPushdown,
+    cue: "Elbows stay pinned to your sides.",
+    steps: [
+      "Hold the cable bar at chest height.",
+      "Push it down until your arms are straight.",
+      "Let it rise slowly to the start.",
+    ],
+  },
+  {
+    id: "cable-crunch",
+    name: "Cable crunch",
+    place: "gym",
+    area: "Core",
+    image: cableCrunch,
+    cue: "Curl your ribs toward your hips.",
+    steps: [
+      "Kneel under the cable and hold the rope by your head.",
+      "Crunch down, rounding your back.",
+      "Rise slowly without letting the weight drop.",
+    ],
+  },
+  {
+    id: "hanging-leg-raise",
+    name: "Hanging leg raise",
+    place: "gym",
+    area: "Core",
+    image: hangingLegRaise,
+    cue: "No swinging between reps.",
+    steps: [
+      "Hang from a bar with arms straight.",
+      "Raise your legs until they are level with your hips.",
+      "Lower them slowly.",
+    ],
+  },
+  {
+    id: "leg-press",
+    name: "Leg press",
+    place: "gym",
+    area: "Legs",
+    image: legPress,
+    cue: "Never lock your knees.",
+    steps: [
+      "Sit in the machine with feet shoulder-width on the plate.",
+      "Lower the plate until your knees bend to 90 degrees.",
+      "Push it back up through your heels.",
+    ],
+  },
+  {
+    id: "kettlebell-swing",
+    name: "Kettlebell swing",
+    place: "gym",
+    area: "Legs",
+    image: kettlebellSwing,
+    cue: "Power comes from your hips.",
+    steps: [
+      "Stand with feet wide, kettlebell in both hands.",
+      "Hinge back and swing it between your legs.",
+      "Snap your hips forward to swing it to chest height.",
+    ],
+  },
+  {
+    id: "rowing-machine",
+    name: "Rowing machine",
+    place: "gym",
+    area: "Cardio",
+    image: rowingMachine,
+    cue: "Legs, then back, then arms.",
+    steps: [
+      "Strap your feet in and grip the handle.",
+      "Push with your legs, lean back and pull to your ribs.",
+      "Return arms, body and legs in that order.",
+    ],
+  },
+  {
+    id: "treadmill-run",
+    name: "Treadmill run",
+    place: "gym",
+    area: "Cardio",
+    image: treadmillRun,
+    cue: "Relaxed shoulders, light steps.",
+    steps: [
+      "Start at an easy pace to warm up.",
+      "Raise the speed to a steady run.",
+      "Keep your eyes forward and your stride short.",
+    ],
+  },
 ];
+
+// Guidance clips are picked up by file name: <exercise id>.mp4.asset.json.
+const VIDEO_URLS = import.meta.glob<string>("../assets/exercise-videos/*.mp4.asset.json", {
+  eager: true,
+  import: "url",
+});
+
+export const EXERCISES: Exercise[] = BASE_EXERCISES.map((exercise) => {
+  const video = VIDEO_URLS[`../assets/exercise-videos/${exercise.id}.mp4.asset.json`];
+  return video ? { ...exercise, video } : exercise;
+});
 
 const EXERCISE_BY_ID = new Map(EXERCISES.map((e) => [e.id, e]));
 

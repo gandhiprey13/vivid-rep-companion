@@ -1,5 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Flame, Play } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { Flame, Play, Shuffle } from "lucide-react";
 
 import { PlaceToggle } from "@/components/PlaceToggle";
 import { WorkoutCard } from "@/components/WorkoutCard";
@@ -11,6 +11,7 @@ import {
   estimateMinutes,
   keyToDate,
   lastSevenDays,
+  mixId,
 } from "@/lib/training";
 
 // The home route ships no og:image, so serve-time hosting can inject the
@@ -40,6 +41,7 @@ export const Route = createFileRoute("/")({
 function Index() {
   const { place, sessions } = usePulse();
   const today = useToday();
+  const navigate = useNavigate();
   const daily = today ? dailyWorkout(today, place) : null;
 
   const streak = today
@@ -151,7 +153,29 @@ function Index() {
             <WorkoutCard key={workout.id} workout={workout} />
           ))}
         </div>
+        <button
+          type="button"
+          onClick={() =>
+            void navigate({
+              to: "/workouts/$workoutId",
+              params: { workoutId: mixId(place, Math.floor(Math.random() * 1_000_000) + 1) },
+            })
+          }
+          className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-border bg-surface px-6 py-4 text-sm font-bold"
+        >
+          <Shuffle className="size-4 text-primary" aria-hidden />
+          Shuffle a new workout
+        </button>
+        <p className="mt-2 text-center text-xs text-muted-foreground">
+          Never the same twice: every tap builds a fresh {place === "home" ? "home" : "gym"} mix.
+        </p>
       </section>
+
+      <footer className="mt-10 text-center text-xs text-muted-foreground">
+        <Link to="/privacy" className="font-semibold underline underline-offset-4">
+          Privacy policy
+        </Link>
+      </footer>
     </main>
   );
 }
