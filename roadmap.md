@@ -1,11 +1,13 @@
 # Roadmap
 
-- [ ] Pulse fitness app: home, workout detail, workout player, exercise library, progress
-- [ ] Home and gym exercises (user chose "Both"), with a home/gym switch
-- [ ] Fresh workout every day, generated automatically
-- [ ] Progress (streak, stats, chart) updates itself after each workout
-- [ ] Offline support + app updates itself when online (published app only)
-- [ ] 20 more exercises with photos (home and gym) and endless workout mixes
-- [ ] Gym music during workouts (2 tracks)
-- [ ] Privacy policy page (contact email still needed from the owner)
-- [ ] Guidance videos for the 15 original exercises (lower quality, user's choice)
+- [x] Pulse fitness app: home, workout detail, workout player, exercise library, progress
+- [x] Home and gym exercises (user chose "Both"), with a home/gym switch
+- [x] Fresh workout every day, generated automatically
+- [x] Progress (streak, stats, chart) updates itself after each workout
+- [x] Offline support + app updates itself when online (published app only)
+- [x] 20 more exercises with photos (home and gym) and endless workout mixes
+- [x] Gym music during workouts (2 tracks)
+- [x] Privacy policy page
+- [ ] Contact email in the privacy policy (waiting on the owner's exact address)
+- [ ] Guidance videos for all 35 exercises, lower quality: 5 done (push-up, squat, plank, lunge, burpee); 30 wait on credits (about 0.29 each)
+- [x] App checks for a new version by itself and says when it has updated
