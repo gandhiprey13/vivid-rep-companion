@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.gandhiprey13/pulse-fitness",
+  "title": "Pulse Fitness",
+  "description": "Home and gym exercises, workouts, and simple workout builder from Pulse.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/gandhiprey13/vivid-rep-companion",
+    "source": "github"
+  },
+  "websiteUrl": "https://vivid-rep-companion.lovable.app",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://vivid-rep-companion.lovable.app/mcp"
+    }
+  ]
+}
