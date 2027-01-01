@@ -4,11 +4,21 @@ import { EXERCISES, WORKOUTS } from "@/lib/exercises";
 import {
   buildSteps,
   computeStreak,
+  computeVoltage,
   dailyWorkout,
   findWorkout,
   isWorkoutId,
   mixId,
 } from "@/lib/training";
+
+describe("total Voltage", () => {
+  it("starts at zero and adds 20 for every completed workout, including saved history", () => {
+    expect(computeVoltage(0)).toBe(0);
+    expect(computeVoltage(1)).toBe(20);
+    expect(computeVoltage(2)).toBe(40);
+    expect(computeVoltage(15)).toBe(300);
+  });
+});
 
 describe("streak", () => {
   it("counts days in a row ending today", () => {

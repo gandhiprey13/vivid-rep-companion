@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Flame } from "lucide-react";
 
 import { usePulse, useToday } from "@/lib/store";
-import { computeStreak, keyToDate, lastSevenDays } from "@/lib/training";
+import { computeStreak, computeVoltage, keyToDate, lastSevenDays } from "@/lib/training";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/progress")({
@@ -54,6 +54,11 @@ function ProgressPage() {
       <h1 className="display text-6xl">Progress</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         Updates by itself after every workout. Saved on this device.
+      </p>
+
+      <p className="mt-2 text-sm font-bold text-primary" data-testid="total-voltage">
+        {computeVoltage(sessions.length)} Voltage
+        <span className="ml-2 text-xs font-semibold text-muted-foreground">Total earned</span>
       </p>
 
       <section className="mt-5 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-[2rem] border border-border bg-surface p-5 shadow-glow">

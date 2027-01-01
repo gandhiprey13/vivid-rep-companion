@@ -17,7 +17,7 @@ import powerDrive from "@/assets/music/power-drive.mp3.asset.json";
 
 import type { Workout } from "@/lib/exercises";
 import { addSession, usePulse, type Session } from "@/lib/store";
-import { buildSteps, computeStreak, dateKey, estimateKcal } from "@/lib/training";
+import { buildSteps, computeStreak, dateKey, estimateKcal, VOLTAGE_PER_WORKOUT } from "@/lib/training";
 import { cn } from "@/lib/utils";
 
 const RING_RADIUS = 54;
@@ -298,7 +298,7 @@ function Finished({ session }: { session: Session }) {
       </div>
       <h1 className="display mt-6 text-center text-6xl">Workout complete</h1>
       <p role="status" className="mt-3 text-center text-xl font-extrabold text-primary">
-        +20 Voltage earned
+        +{VOLTAGE_PER_WORKOUT} Voltage earned
       </p>
       <p className="mt-3 text-center text-sm text-muted-foreground">
         {session.name} is saved. Your progress is already up to date.

@@ -10,6 +10,12 @@ import {
 /** Seconds one counted set is assumed to take when estimating a workout's length. */
 const SECONDS_PER_SET = 40;
 const KCAL_PER_MINUTE = 7;
+export const VOLTAGE_PER_WORKOUT = 20;
+
+/** Lifetime Voltage follows the completed workouts saved on this device. */
+export function computeVoltage(completedWorkouts: number): number {
+  return completedWorkouts * VOLTAGE_PER_WORKOUT;
+}
 
 export type Step =
   | { kind: "work"; exercise: Exercise; seconds?: number; reps?: number; label: string }

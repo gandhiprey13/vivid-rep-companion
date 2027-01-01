@@ -7,6 +7,7 @@ import { WORKOUTS } from "@/lib/exercises";
 import { setPlace, usePulse, useToday } from "@/lib/store";
 import {
   computeStreak,
+  computeVoltage,
   dailyWorkout,
   estimateMinutes,
   keyToDate,
@@ -81,6 +82,11 @@ function Index() {
         No account needed. Your progress saves on this device.
         <br />
         Daily Voltage is your XP for completing workouts.
+      </p>
+
+      <p className="mt-2 text-sm font-bold text-primary" data-testid="total-voltage">
+        {computeVoltage(sessions.length)} Voltage
+        <span className="ml-2 text-xs font-semibold text-muted-foreground">Total earned</span>
       </p>
 
       <div className="mt-5">

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Show lifetime Voltage on Home and Progress from device-saved completed workouts, adding 20 per completion without changing other stats
+
 - [x] First-screen account-free note and Daily Voltage explanation
 - [x] Keep named Pause/Resume and Skip controls with the workout countdown
 - [x] Show +20 Voltage earned after each completed workout (owner confirmed 20 per workout)
