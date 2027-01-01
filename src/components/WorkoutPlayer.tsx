@@ -199,7 +199,7 @@ export function WorkoutPlayer({ workout }: { workout: Workout }) {
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col items-center justify-center py-4">
+      <div className="sticky bottom-0 z-10 flex flex-1 flex-col items-center justify-center bg-background py-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
         <div className="relative size-52">
           <svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden>
             <circle
@@ -234,9 +234,8 @@ export function WorkoutPlayer({ workout }: { workout: Workout }) {
             </p>
           </div>
         </div>
-      </div>
 
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
+      <div className="mt-4 grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
         <button
           type="button"
           onClick={() => goTo(Math.max(0, index - 1))}
@@ -273,10 +272,12 @@ export function WorkoutPlayer({ workout }: { workout: Workout }) {
           type="button"
           onClick={advance}
           aria-label="Skip"
-          className="flex size-14 items-center justify-center rounded-full border border-border bg-surface"
+          className="flex h-14 items-center justify-center gap-2 rounded-full border border-border bg-surface px-4 text-sm font-bold"
         >
           <SkipForward className="size-5" aria-hidden />
+          Skip
         </button>
+      </div>
       </div>
     </main>
   );
@@ -296,6 +297,9 @@ function Finished({ session }: { session: Session }) {
         <Check className="size-10 text-primary-foreground" aria-hidden />
       </div>
       <h1 className="display mt-6 text-center text-6xl">Workout complete</h1>
+      <p role="status" className="mt-3 text-center text-xl font-extrabold text-primary">
+        +20 Voltage earned
+      </p>
       <p className="mt-3 text-center text-sm text-muted-foreground">
         {session.name} is saved. Your progress is already up to date.
       </p>

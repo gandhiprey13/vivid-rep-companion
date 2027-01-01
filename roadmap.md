@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] First-screen account-free note and Daily Voltage explanation
+- [x] Keep named Pause/Resume and Skip controls with the workout countdown
+- [x] Show +20 Voltage earned after each completed workout (owner confirmed 20 per workout)
+
 - [x] Pulse fitness app: home, workout detail, workout player, exercise library, progress
 - [x] Home and gym exercises (user chose "Both"), with a home/gym switch
 - [x] Fresh workout every day, generated automatically

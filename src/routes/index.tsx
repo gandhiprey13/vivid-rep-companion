@@ -77,6 +77,12 @@ function Index() {
         </Link>
       </header>
 
+      <p className="mt-3 text-xs text-muted-foreground">
+        No account needed. Your progress saves on this device.
+        <br />
+        Daily Voltage is your XP for completing workouts.
+      </p>
+
       <div className="mt-5">
         <PlaceToggle value={place} onChange={setPlace} />
       </div>
