@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Check,
@@ -15,6 +15,17 @@ import {
 import heavySet from "@/assets/music/heavy-set.mp3.asset.json";
 import powerDrive from "@/assets/music/power-drive.mp3.asset.json";
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import type { Workout } from "@/lib/exercises";
 import { addSession, usePulse, type Session } from "@/lib/store";
 import { buildSteps, computeStreak, dateKey, estimateKcal, VOLTAGE_PER_WORKOUT } from "@/lib/training";
@@ -105,20 +116,40 @@ export function WorkoutPlayer({ workout }: { workout: Workout }) {
   const total = step.seconds ?? 0;
   const fraction = timed && total > 0 ? Math.max(0, remaining) / total : 1;
   const exercise = step.kind === "work" ? step.exercise : step.next;
-  const workIndex = steps.slice(0, index + 1).filter((s) => s.kind === "work").length;
+  const completedWork = steps.slice(0, index + 1).filter((s) => s.kind === "work").length;
   const workTotal = steps.filter((s) => s.kind === "work").length;
+  // During rest, the counter points at the upcoming move, including right after Skip.
+  const workIndex =
+    step.kind === "rest" ? Math.min(workTotal, completedWork + 1) : completedWork;
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
       <div className="flex items-center gap-3">
-        <Link
-          to="/workouts/$workoutId"
-          params={{ workoutId: workout.id }}
-          aria-label="Quit workout"
-          className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface"
-        >
-          <X className="size-5" aria-hidden />
-        </Link>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <button
+              type="button"
+              aria-label="Quit workout"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface"
+            >
+              <X className="size-5" aria-hidden />
+            </button>
+          </AlertDialogTrigger>
+          <AlertDialogContent className="max-w-sm rounded-3xl">
+            <AlertDialogHeader>
+              <AlertDialogTitle>Exit workout?</AlertDialogTitle>
+              <AlertDialogDescription>Your progress will be lost.</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
+              <AlertDialogAction asChild className="rounded-full bg-gradient-primary font-bold">
+                <Link to="/workouts/$workoutId" params={{ workoutId: workout.id }}>
+                  Exit
+                </Link>
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
         <div
           className="flex h-1.5 min-w-0 flex-1 gap-1"
           role="progressbar"
@@ -194,7 +225,7 @@ export function WorkoutPlayer({ workout }: { workout: Workout }) {
           <p className="text-xs font-bold tracking-[0.2em] text-primary uppercase">
             {step.kind === "rest" ? "Rest · up next" : step.label || "Go"}
           </p>
-          <h1 className="display mt-1 text-5xl">{exercise.name}</h1>
+          <ExerciseName name={exercise.name} />
           <p className="mt-2 text-sm text-muted-foreground">{exercise.cue}</p>
         </div>
       </div>
@@ -280,6 +311,38 @@ export function WorkoutPlayer({ workout }: { workout: Workout }) {
       </div>
       </div>
     </main>
+  );
+}
+
+
+function ExerciseName({ name }: { name: string }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+
+    const fit = () => {
+      // Keep the original 3rem size whenever the name already fits in two lines.
+      element.style.fontSize = "";
+      let size = parseFloat(window.getComputedStyle(element).fontSize);
+      while (size > 28) {
+        const lineHeight = parseFloat(window.getComputedStyle(element).lineHeight) || size * 0.92;
+        if (element.scrollHeight <= lineHeight * 2 + 1) break;
+        size -= 1;
+        element.style.fontSize = `${size}px`;
+      }
+    };
+
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [name]);
+
+  return (
+    <h1 ref={ref} className="display mt-1 break-words text-5xl">
+      {name}
+    </h1>
   );
 }
 
